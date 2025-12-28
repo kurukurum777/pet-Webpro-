@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ペット詳細</title>
+</head>
+<body>
+
+  <h1 id="name"></h1>
+  <p id="type"></p>
+
+  <h2>性格や特徴</h2>
+  <ul id="likes"></ul>
+
+  <input id="newLike" placeholder="好きなところ">
+  <button id="add">追加</button>
+
+  <script>
+    "use strict";
+
+    const id = new URLSearchParams(location.search).get("id");
+
+    function load() {
+      fetch(`/api/pets/${id}`)
+        .then(res => res.json())
+        .then(pet => {
+          document.getElementById("name").innerText = pet.name;
+          document.getElementById("type").innerText = pet.type;
+
+          const ul = document.getElementById("likes");
+          ul.innerHTML = "";
+
+          pet.likes.forEach((like, index) => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+              ${like}
+              <button onclick="removeLike(${index})">削除</button>
+            `;
+            ul.appendChild(li);
+          });
+        });
+    }
+
+    document.getElementById("add").onclick = () => {
+      const text = newLike.value;
+
+      fetch(`/api/pets/${id}/likes`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      }).then(() => {
+        newLike.value = "";
+        load();
+      });
+    };
+
+    function removeLike(index) {
+      fetch(`/api/pets/${id}/likes/${index}`, {
+        method: "DELETE"
+      }).then(load);
+    }
+
+    load();
+  </script>
+
+</body>
+</html>
